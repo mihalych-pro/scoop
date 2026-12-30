@@ -1,5 +1,7 @@
 # mihalych-pro Scoop bucket
 
+**English** · [Русский](README.ru.md)
+
 Windows packages for [Scoop](https://scoop.sh).
 
 Browse **[APPS.md](APPS.md)** for install commands, supported architectures,
