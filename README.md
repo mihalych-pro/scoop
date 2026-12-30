@@ -4,8 +4,8 @@
 
 Windows packages for [Scoop](https://scoop.sh).
 
-Browse **[APPS.md](APPS.md)** for install commands, supported architectures,
-current versions and the date each version first appeared in this bucket.
+**[APPS.md](APPS.md)** lists the applications available in this bucket,
+their supported architectures, current versions and update dates.
 
 ## Install
 
