@@ -1,0 +1,75 @@
+name: Update manifests
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Space-separated package names (empty for all)
+        required: false
+        type: string
+
+concurrency:
+  group: bump-manifests
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.select.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: select
+        shell: pwsh
+        env:
+          REQUESTED: ${{ inputs.packages }}
+        run: |
+          $packages = (Get-ChildItem bucket/*.json).BaseName
+          if (![string]::IsNullOrWhiteSpace($env:REQUESTED)) {
+              $names = $env:REQUESTED.Trim() -split '\s+'
+              foreach ($name in $names) {
+                  if ($name -cnotin $packages) { throw "Unknown package: $name" }
+              }
+              $packages = $names | Sort-Object -Unique
+          }
+          "packages=$(ConvertTo-Json -InputObject @($packages) -Compress)" >> $env:GITHUB_OUTPUT
+
+  bump:
+    needs: select
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.select.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: registry
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: fdd8f6a77e42e9650a53b0a6f033b92f263e6dc5
+          path: scoop_core
+          persist-credentials: false
+      - name: Check release and maintain the update pull request
+        working-directory: registry
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          $env:SCOOP_HOME = (Resolve-Path ../scoop_core).Path
+          ./.github/bump.ps1 -App $env:PACKAGE
