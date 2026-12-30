@@ -96,12 +96,19 @@ live cluster credentials as test data. For a CLI, check a representative operati
 - `bump-manifests.yml` checks releases every six hours. Manual runs accept a
   space-separated `packages` input. Each job verifies the schema and every
   download before publishing an `automated-bump` PR with commit subject
-  `<name> <version>`.
+  `<name> <version>`. Keep PR creation in `.github/bump.ps1`. Run the catalog
+  generator before committing the manifest.
+- `merge-automated-prs.yml` runs separately at minute 33 of the same hours.
+  Only `.github/merge.ps1` may merge a bump. Both workflows use
+  `.github/manifest-update.ps1` to rebuild and verify the proposed files.
+- `update-apps.yml` runs on demand and proposes a catalog-only repair when
+  needed. Keep this PR outside the automatic merge process.
 - Allow only `bucket/<name>.json` and `APPS.md` in a bump. Rebuild both from
   trusted code on `main`. Reuse the pending date only for the same package
   and version. Never run PR code in the job with write access.
 - Adjacent table rows can conflict. Process packages sequentially from the
-  latest `main`. Refresh stale branches with `--force-with-lease`. A new commit
+  latest `main`. After a merge, dispatch `bump-manifests.yml` if branches
+  remain. Refresh stale branches with `--force-with-lease`. A new commit
   restarts the 24-hour wait. Merge only the verified head SHA. Removing
   the label or marking the PR as a draft pauses automatic handling.
 

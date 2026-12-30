@@ -31,21 +31,25 @@ scoop update kubesmith
 
 ## Automatic updates
 
-[Update manifests](https://github.com/mihalych-pro/scoop/actions/workflows/bump-manifests.yml) checks the latest
-stable GitHub releases every six hours. To run it manually, select **Run workflow**
-on `main`. Leave `packages` blank for all packages or enter names separated by
-spaces, such as `kubesmith kubesmith-gui`.
+[Update manifests](https://github.com/mihalych-pro/scoop/actions/workflows/bump-manifests.yml)
+runs every six hours at minute 17 UTC. It checks stable releases, validates the
+schema and verifies the SHA-256 of every Windows download. Each package gets
+one PR containing its manifest and the regenerated `APPS.md`. A manual run on
+`main` accepts space-separated package names or a blank input for all packages.
 
-For each new version, Scoop updates the URLs and SHA-256 hashes using the
-release's `.sha256` files. The workflow validates the manifest against the Scoop
-schema and checks both Windows downloads before opening or refreshing a pull
-request. Each PR includes its manifest and the updated catalog. After 24 hours,
-the workflow can squash-merge the PR if both files still match. If another
-package changed the catalog, the workflow refreshes the branch from `main`.
-A new commit restarts the waiting period.
+[Merge automated bumps](https://github.com/mihalych-pro/scoop/actions/workflows/merge-automated-prs.yml)
+runs every six hours at minute 33 UTC. Both the PR and its latest commit
+must be at least 24 hours old, even on a manual run. The job rebuilds the
+manifest and catalog from `main` and squash-merges only the verified commit.
+A merge changes the shared catalog, so the job requests a refresh of any
+remaining branches. A new commit restarts the waiting period.
+
+[Refresh application catalog](https://github.com/mihalych-pro/scoop/actions/workflows/update-apps.yml)
+is a manual repair command. It opens a PR for review only if `APPS.md` differs
+from the current manifests. Merge catalog-only PRs manually.
 
 To pause a bump, remove the `automated-bump` label or mark the PR as a draft.
-The workflow uses the built-in `GITHUB_TOKEN`. Enable **Allow GitHub Actions to
+The workflows use the built-in `GITHUB_TOKEN`. Enable **Allow GitHub Actions to
 create and approve pull requests** and **Allow squash merging** in the repository
 settings.
 

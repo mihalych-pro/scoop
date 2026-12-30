@@ -11,7 +11,7 @@ on:
         type: string
 
 concurrency:
-  group: bump-manifests
+  group: scoop-manifests
   cancel-in-progress: false
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
       contents: write
       pull-requests: write
     strategy:
-      # Each package starts from main after the preceding catalog merge.
+      # Keep branch updates and label creation sequential.
       max-parallel: 1
       fail-fast: false
       matrix:

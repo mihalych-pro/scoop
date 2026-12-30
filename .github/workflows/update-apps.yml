@@ -1,0 +1,46 @@
+name: Refresh application catalog
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: scoop-manifests
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  catalog:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - name: Regenerate APPS.md and propose a correction if needed
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          ./bin/generate-docs.ps1
+          if (!(git status --porcelain -- APPS.md)) {
+              Write-Host 'APPS.md is current'
+              return
+          }
+
+          $existing = gh pr list --base main --state open --json headRefName,url --jq '.[] | select(.headRefName | startswith("automated/update-apps-")) | .url'
+          if ($existing) {
+              Write-Host "Catalog correction already open at $existing"
+              return
+          }
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- APPS.md
+          git commit -m 'docs: refresh application catalog'
+          $branch = "automated/update-apps-$env:GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head $branch --title 'Refresh application catalog' --body 'Regenerated APPS.md from the manifests on main.'

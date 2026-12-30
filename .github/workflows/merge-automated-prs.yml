@@ -1,0 +1,43 @@
+name: Merge automated bumps
+
+on:
+  schedule:
+    - cron: '33 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: scoop-manifests
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # Refresh other branches after a catalog change.
+
+jobs:
+  merge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          path: registry
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: fdd8f6a77e42e9650a53b0a6f033b92f263e6dc5
+          path: scoop_core
+          persist-credentials: false
+      - name: Rebuild and merge verified updates after 24 hours
+        working-directory: registry
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $env:SCOOP_HOME = (Resolve-Path ../scoop_core).Path
+          . ./.github/merge.ps1
+          Merge-AutomatedBumps
