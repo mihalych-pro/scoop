@@ -18,6 +18,10 @@ scoop install mihalych-pro/kubesmith
 kubesmith
 ```
 
+The `deckhouse-cli` package installs the `d8` command. Run `d8 k version --client`
+to check the bundled kubectl version without connecting to a cluster.
+Use `dmt lint .\my-module` to check a local Deckhouse module.
+
 Run `onion-gen --help` for generator options. Launch the desktop editor
 with `kubesmith-gui` or select **Kubesmith** in the Start menu.
 

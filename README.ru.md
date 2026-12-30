@@ -18,6 +18,10 @@ scoop install mihalych-pro/kubesmith
 kubesmith
 ```
 
+Пакет `deckhouse-cli` устанавливает команду `d8`. Чтобы узнать версию встроенного
+kubectl без подключения к кластеру, выполните `d8 k version --client`.
+Для проверки локального модуля Deckhouse выполните `dmt lint .\my-module`.
+
 Чтобы посмотреть параметры генератора, выполните `onion-gen --help`.
 Чтобы запустить графический редактор, выполните `kubesmith-gui` или выберите
 **Kubesmith** в меню «Пуск».

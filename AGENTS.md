@@ -53,14 +53,17 @@ and a final newline. Use four spaces for JSON and PowerShell, two for YAML.
    HTTPS URL and SHA-256. Map amd64 to `64bit`, ARM64 to `arm64` and x86 to
    `32bit`. Omit missing builds. Never reuse another architecture's hash or
    publish a source archive as a fallback.
-4. Inspect the ZIP contents and point `bin` and `shortcuts` at the paths after
-   extraction. For a standalone executable, a fragment such as
-   `#/onion-gen.exe` gives the download a stable local name. Document external
-   prerequisites in `notes`. Keep the Kubesmith TUI and GUI independently
-   installable with distinct shims. The GUI also has a Start menu shortcut.
+4. Inspect the archive and point `bin` and `shortcuts` at the paths after
+   extraction. If the directory includes a version, mirror `extract_dir` in
+   `autoupdate` with `$version` as in `dmt.json`. For a standalone executable,
+   a fragment such as `#/onion-gen.exe` gives the download a stable local name.
+   Document external prerequisites in `notes`. Keep the TUI and GUI of Kubesmith
+   independently installable with distinct shims. The GUI has a Start menu shortcut.
 5. Use `"checkver": "github"` for these projects. A tag can exist before
    release assets are ready. Mirror the architecture URLs in `autoupdate`
-   with `$version` and use `$url.sha256` for the published checksum files.
+   with `$version`. Match the upstream checksum format. The mihalych-pro
+   projects use `$url.sha256`, Deckhouse CLI uses `$url.sha256sum`, and DMT
+   lists all files in `$baseurl/dmt-$version-checksums.txt`.
    If a release is incomplete, retry later. Never skip hash verification.
 6. Verify that Scoop can regenerate the URLs and hashes. In a disposable
    checkout, start from an older version, run `checkver.ps1 <name> -Update`
