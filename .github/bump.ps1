@@ -47,6 +47,7 @@ $owner = $env:GITHUB_REPOSITORY.Split('/')[0]
 $pr = gh api "repos/$env:GITHUB_REPOSITORY/pulls?base=main&head=${owner}:$branch&state=open" --jq '.[0]' |
     ConvertFrom-Json
 
+$pendingRow = $null
 if ($pr) {
     if ($pr.user.login -ne 'github-actions[bot]' -or $pr.head.repo.full_name -ne $env:GITHUB_REPOSITORY -or
         $pr.draft -or $label -notin $pr.labels.name) {
@@ -57,22 +58,31 @@ if ($pr) {
     # Compare the PR with the freshly generated file. Never run code from the PR.
     $head = $pr.head.sha
     $files = @(git diff --name-only "HEAD...$head")
-    if ($files.Count -ne 1 -or $files[0] -cne $path) {
+    if ($path -cnotin $files -or ($files | Where-Object { $_ -cnotin @($path, 'APPS.md') })) {
         throw "Unexpected changes in PR #$($pr.number)"
     }
-    if ((git rev-parse "${head}:$path") -eq (git hash-object -- $path)) {
-        $cutoff = [DateTimeOffset]::UtcNow.AddHours(-24)
-        $committed = [DateTimeOffset]::Parse((git log -1 --format=%cI $head))
-        if ([DateTimeOffset]$pr.created_at -le $cutoff -and $committed -le $cutoff) {
-            gh pr merge $pr.number --match-head-commit $head --squash --delete-branch
-        }
-        return
+
+    # Keep only this app's pending date. Other rows must come from the current main.
+    if ('APPS.md' -cin $files) {
+        $pendingRow = git show "${head}:APPS.md" | Where-Object { $_.StartsWith("| [$App](") } | Select-Object -First 1
     }
+}
+
+./bin/generate-docs.ps1 -PendingRow $pendingRow
+git add -- $path APPS.md
+if ($pr -and 'APPS.md' -cin $files -and
+    (git rev-parse "${head}:$path") -eq (git rev-parse ":$path") -and
+    (git rev-parse "${head}:APPS.md") -eq (git rev-parse ':APPS.md')) {
+    $cutoff = [DateTimeOffset]::UtcNow.AddHours(-24)
+    $committed = [DateTimeOffset]::Parse((git log -1 --format=%cI $head))
+    if ([DateTimeOffset]$pr.created_at -le $cutoff -and $committed -le $cutoff) {
+        gh pr merge $pr.number --match-head-commit $head --squash --delete-branch
+    }
+    return
 }
 
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-git add -- $path
 git commit -m "$App $($new.version)"
 git push --force-with-lease origin "HEAD:refs/heads/$branch"
 

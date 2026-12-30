@@ -37,4 +37,5 @@ jobs:
         run: |
           $env:SCOOP_HOME = (Resolve-Path ../scoop_core).Path
           $env:CI = 'false'
+          ./bin/generate-docs.ps1 -Check
           ./bin/test.ps1

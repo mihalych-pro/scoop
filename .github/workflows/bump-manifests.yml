@@ -50,12 +50,15 @@ jobs:
       contents: write
       pull-requests: write
     strategy:
+      # Each package starts from main after the preceding catalog merge.
+      max-parallel: 1
       fail-fast: false
       matrix:
         package: ${{ fromJSON(needs.select.outputs.packages) }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: main
           path: registry
           fetch-depth: 0
       - uses: actions/checkout@v7.0.1
