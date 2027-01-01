@@ -11,4 +11,4 @@ Updated is the UTC date when this version first appeared in the catalog.
 | [dmt](bucket/dmt.json) | Linter, renderer and test runner for Deckhouse modules | x64 | `scoop install mihalych-pro/dmt` | 0.2.17 | 2026-12-30 |
 | [kubesmith](bucket/kubesmith.json) | Terminal editor for Kubernetes kubeconfig files | x64, ARM64 | `scoop install mihalych-pro/kubesmith` | 1.1.0 | 2026-12-30 |
 | [kubesmith-gui](bucket/kubesmith-gui.json) | Desktop editor for Kubernetes kubeconfig files | x64, ARM64 | `scoop install mihalych-pro/kubesmith-gui` | 1.1.0 | 2026-12-30 |
-| [onion-gen](bucket/onion-gen.json) | Vanity address generator for Tor onion services (v3) | x64, ARM64 | `scoop install mihalych-pro/onion-gen` | 1.0.2 | 2026-12-30 |
+| [onion-gen](bucket/onion-gen.json) | Vanity address generator for Tor onion services (v3) | x64, ARM64 | `scoop install mihalych-pro/onion-gen` | 1.0.3 | 2026-12-30 |
