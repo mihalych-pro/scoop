@@ -28,7 +28,7 @@ jobs:
           repository: ScoopInstaller/Scoop
           path: scoop_core
           persist-credentials: false
-      - uses: potatoqualitee/psmodulecache@v6.3
+      - uses: potatoqualitee/psmodulecache@v6.4
         with:
           modules-to-cache: BuildHelpers, Pester
           shell: ${{ matrix.shell }}
